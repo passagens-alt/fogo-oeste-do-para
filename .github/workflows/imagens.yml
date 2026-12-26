@@ -1,0 +1,23 @@
+name: Imagens de antes e depois
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dados
+jobs:
+  imagens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install rasterio pyproj shapely pillow numpy
+      - run: python scripts/imagens.py
+        env: {GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR, GDAL_HTTP_MAX_RETRY: "4"}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add imagens
+          git diff --cached --quiet || (git commit -m "Imagens de antes e depois" && git pull --rebase && git push)
