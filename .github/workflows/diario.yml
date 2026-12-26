@@ -19,6 +19,7 @@ jobs:
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - run: python scripts/atualizar.py
+      - run: python scripts/resumo.py
       - name: Salvar
         run: |
           git config user.name "github-actions[bot]"
