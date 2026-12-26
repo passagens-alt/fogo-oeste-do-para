@@ -6,13 +6,18 @@ import math, time
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
-ANO, MESES = 2026, [8, 9, 10, 11]
+ANO, MESES = 2026, [8, 9, 10, 11, 12]
+FIM = "2026-12-24"                            # só imagens até 23/12/2026, para o resultado não mudar a cada rodada
 NOMES_MES = {8: "ago", 9: "set", 10: "out", 11: "nov", 12: "dez"}
 REF = ("2026-06-01", "2026-08-01")            # antes do fogo: junho e julho
 LIMIAR_NUVEM = 0.60
 CRS, PASSO = "EPSG:32721", 20                 # UTM 21 Sul, pixels de 20 m
 BANDAS = ["dnbr", "dnbr_p25", "nbr_pre", "b4_pre", "b8a_pre", "b12_pre", "b4_pos", "b8a_pos", "b12_pos", "mes", "floresta", "dentro"]
 VAZIO = -32768
+
+
+def periodo(m):
+    return f"{ANO}-{m:02d}-01", (f"{ANO}-{m + 1:02d}-01" if m < 12 else FIM)
 
 
 def _ee():
@@ -51,12 +56,11 @@ def imagem_entrada(resex):
     ref = colecao(area, *REF, B).median()
     meses = []
     for m in MESES:
-        ini = ee.Date.fromYMD(ANO, m, 1)
-        c = colecao(area, ini, ini.advance(1, "month"), B).qualityMosaic("neg")     # menor NBR do mês
+        c = colecao(area, *periodo(m), B).qualityMosaic("neg")     # menor NBR do mês
         d = ref.select("NBR").subtract(c.select("NBR")).rename("dnbr")
         meses.append(c.select(B, ["b4_pos", "b8a_pos", "b12_pos"]).addBands(d).addBands(ee.Image.constant(m).rename("mes").toFloat()))
     pico = ee.ImageCollection(meses).qualityMosaic("dnbr")                          # mês de maior perda
-    p25 = (colecao(area, f"{ANO}-{MESES[0]:02d}-01", f"{ANO}-{MESES[-1] + 1:02d}-01", B).select("NBR")
+    p25 = (colecao(area, f"{ANO}-{MESES[0]:02d}-01", FIM, B).select("NBR")
            .reduce(ee.Reducer.percentile([25])).rename("p25"))                      # perda que dura no tempo
     floresta = ee.ImageCollection("ESA/WorldCover/v200").first().select("Map").eq(10)
     dentro = ee.Image.constant(0).paint(resex, 1)
@@ -115,7 +119,7 @@ def valido(M):
 
 
 # ---------- recortes para a classificação visual ----------
-PERIODOS = [("antes", *REF)] + [(NOMES_MES[m], f"{ANO}-{m:02d}-01", f"{ANO}-{m + 1:02d}-01" if m < 12 else f"{ANO + 1}-01-01") for m in [8, 9, 10, 11, 12]]
+PERIODOS = [("antes", *REF)] + [(NOMES_MES[m], *periodo(m)) for m in MESES]
 
 
 def imagem_recortes(resex):

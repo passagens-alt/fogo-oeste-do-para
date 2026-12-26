@@ -134,7 +134,7 @@ def poligonos(mapa, mes, x0, y0, crs="EPSG:32721", passo=20, min_ha=0.5):
 
 
 def ler_respostas(arq, pontos):
-    """Une as respostas aos pontos. 'dez' = cicatriz que só apareceu em dezembro, fora do período mapeado."""
+    """Une as respostas aos pontos. O mês é o primeiro em que a cicatriz aparece."""
     r = pd.read_csv(arq).drop_duplicates("id", keep="last")
     d = pontos.merge(r[["id", "resposta"]], on="id", how="inner")
     ruins = set(d["resposta"]) - {"nao", "ago", "set", "out", "nov", "dez", "nao_sei"}
