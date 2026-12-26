@@ -88,6 +88,7 @@ table{border-collapse:collapse;width:100%;max-width:620px;font-size:15px;margin:
 <label><input type="checkbox" id="foto"> Imagem de satélite do dia (nuvens e fumaça)</label></div>
 <div id="map" role="region" aria-label="Mapa de focos de calor no oeste do Pará"></div>
 <div class="bar"><span><i class="dot"></i> Foco de calor</span>
+<span id="legcic" hidden><i class="sw" style="background:#ffe600"></i> Área queimada na Resex (preliminar)</span>
 <label><input type="checkbox" id="mun" checked> Municípios com mais área queimada em novembro:</label>
 <span><i class="sw" style="background:var(--c1)"></i> 47 a 57 mil ha</span><span><i class="sw" style="background:var(--c2)"></i> 64 a 70 mil ha</span><span><i class="sw" style="background:var(--c3)"></i> 75 a 84 mil ha</span>
 <label><input type="checkbox" id="ucs" checked> <i class="sw" style="background:none;border:2px solid #0000ff"></i> Unidades de conservação</label></div>
@@ -126,6 +127,7 @@ table{border-collapse:collapse;width:100%;max-width:620px;font-size:15px;margin:
 <p>Um foco é um ponto de calor. A cicatriz é o contorno do que queimou, e só ela permite medir a área. Os polígonos aparecerão no mapa desta página, com mês e tamanho, depois de conferidos.</p></div>
 <div id="comdados" hidden><div class="warn"><p><strong>Resultado preliminar.</strong> Os pontos que treinaram e testaram este mapa foram lidos por inteligência artificial (Claude), nas imagens de satélite. Nenhuma pessoa conferiu ainda. Não use para fiscalização, indenização nem para decidir se um lugar é seguro.</p></div>
 <p id="resumo"></p>
+<p><button type="button" id="vercic" style="font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;cursor:pointer">Ver a maior mancha no mapa</button></p>
 <p><strong>Estimativa corrigida: cerca de 1.580 hectares</strong> queimados na Reserva Extrativista Tapajós-Arapiuns entre 1º de agosto e 23 de dezembro de 2026. A margem vai de 605 a 3.069 hectares.</p>
 <ul class="plain"><li><strong>O mapa deixa fogo de fora.</strong> No teste, encontrou 8 de 12 pontos queimados. Lugar sem mancha amarela pode ter queimado.</li><li>Ele não marcou nenhum dos pontos lidos como não queimados.</li><li>Perdeu os três pontos de campo natural queimados em agosto.</li><li>Em dezembro, parte da reserva estava coberta por nuvens.</li></ul>
 <p>Um foco é um ponto de calor. A cicatriz é o contorno do que queimou, e só ela permite medir a área. <a href="https://github.com/passagens-alt/fogo-oeste-do-para/blob/main/notebooks/RESULTADOS_03.md">Método e números completos</a>.</p><p><a href="dados/area_queimada_resex.geojson" download>Baixar os polígonos (GeoJSON)</a></p></div>
@@ -213,7 +215,11 @@ const cor=v=>v>=75?'#d9622b':v>=64?'#f9a463':'#fdd9a5';
 fetch('dados/area_queimada_resex.geojson').then(r=>r.ok?r.json():Promise.reject()).then(g=>{
   if(!g.features||!g.features.length)return;
   const M={8:'agosto',9:'setembro',10:'outubro',11:'novembro',12:'dezembro'},nf=x=>Number(x).toLocaleString('pt-BR',{maximumFractionDigits:1});
-  L.geoJSON(g,{pane:'cicatriz',style:{color:'#ffe600',weight:1.5,fillColor:'#ffe600',fillOpacity:.3},onEachFeature:(f,l)=>l.bindPopup(`<strong>Área queimada (preliminar)</strong><br>Leitura por IA, sem conferência humana.<br>Mês: ${M[f.properties.mes]||'não informado'}<br>Área: ${nf(f.properties.area_ha)} ha`)}).addTo(map);
+  const est=()=>{const z=map.getZoom();return{color:'#ffe600',weight:z<9?0:z<11?.5:1.2,fillColor:'#ffe600',fillOpacity:z<11?.85:.35}};
+  const cic=L.geoJSON(g,{pane:'cicatriz',style:est,onEachFeature:(f,l)=>l.bindPopup(`<strong>Área queimada (preliminar)</strong><br>Leitura por IA, sem conferência humana.<br>Mês: ${M[f.properties.mes]||'não informado'}<br>Área: ${nf(f.properties.area_ha)} ha`)}).addTo(map);
+  map.on('zoomend',()=>cic.setStyle(est()));
+  $('vercic').onclick=()=>{const m=g.features.reduce((a,b)=>b.properties.area_ha>a.properties.area_ha?b:a);map.fitBounds(L.geoJSON(m).getBounds(),{maxZoom:13});$('mapa').scrollIntoView()};
+  $('legcic').hidden=false;
   const t=g.features.reduce((s,f)=>s+(+f.properties.area_ha||0),0);
   $('resumo').textContent=`As manchas amarelas no mapa somam ${t.toLocaleString('pt-BR',{maximumFractionDigits:0})} hectares, em ${g.features.length.toLocaleString('pt-BR')} polígonos.`;
   $('semdados').hidden=true;$('comdados').hidden=false;
