@@ -14,12 +14,16 @@ def norm(s):
     return " ".join("".join(c for c in s if unicodedata.category(c) != "Mn").replace("-", " ").replace("'", " ").split())
 
 
+class RedeIndisponivel(RuntimeError):
+    """O servidor não respondeu (diferente de "o arquivo não existe")."""
+
+
 def baixar(url, tentativas=3, dados=None):
     """Baixa um endereço. Devolve None se o arquivo não existir (404)."""
     for i in range(tentativas):
         try:
             req = urllib.request.Request(url, data=dados, headers={"User-Agent": "fogo-oeste-do-para (projeto educativo)"})
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=90) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
@@ -29,7 +33,7 @@ def baixar(url, tentativas=3, dados=None):
             erro = e
         if i < tentativas - 1:
             time.sleep(10 * (i + 1))
-    raise RuntimeError(f"Não consegui baixar {url}: {erro}")
+    raise RedeIndisponivel(f"Não consegui baixar {url}: {erro}")
 
 
 def linhas_csv(conteudo):

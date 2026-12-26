@@ -3,7 +3,7 @@ import csv, json, math
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 import numpy as np
-from comum import DADOS, INPE, REFERENCIA, VIIRS, baixar, focos_para, gravar, municipios
+from comum import DADOS, INPE, REFERENCIA, VIIRS, RedeIndisponivel, baixar, focos_para, gravar, municipios
 import historico
 
 RAIO_KM, DIAS = 5, 30
@@ -33,13 +33,21 @@ def main(hoje=None):
     hoje = hoje or datetime.now(timezone.utc).date()
     mun = municipios()
     rec, dias_ok = ler_recente()
-    pontos = []
+    pontos, falhas = [], 0
     # O INPE ainda completa os últimos dias: os 3 mais recentes são sempre baixados de novo.
     for i in range(DIAS, 0, -1):
         d = (hoje - timedelta(days=i)).isoformat()
         if d in dias_ok and i > 3:
             continue
-        z = baixar(f"{INPE}/diario/Brasil/focos_diario_br_{d.replace('-', '')}.csv")
+        if falhas >= 2:                       # servidor fora do ar: não insiste nos outros dias
+            break
+        try:
+            z = baixar(f"{INPE}/diario/Brasil/focos_diario_br_{d.replace('-', '')}.csv")
+            falhas = 0
+        except RedeIndisponivel as e:
+            print("AVISO:", e)
+            falhas += 1
+            continue
         if z is None:
             print("AVISO: sem arquivo do dia", d)
             continue

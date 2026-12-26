@@ -22,7 +22,9 @@ def matriz():
     nomes = list(municipios())
     idx = {n: i for i, n in enumerate(nomes)}
     ini = date.fromisoformat(min(meses) + "-01")
-    ult = date.fromisoformat(max(meses) + "-01")
+    ult = ini
+    while (prox := (ult.replace(day=28) + timedelta(days=4)).replace(day=1)).strftime("%Y-%m") in meses:
+        ult = prox                            # para no primeiro mês que faltar: ausência de dado não é zero foco
     fim = (ult.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
     X = np.zeros(((fim - ini).days + 1, len(nomes)), dtype=np.float32)
     for (d, m), n in c.items():
