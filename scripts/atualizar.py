@@ -111,7 +111,7 @@ def main(hoje=None):
     if (DADOS / "rede.json").exists():
         import rede as R
         r = json.loads((DADOS / "rede.json").read_text(encoding="utf-8"))
-        rede = {k: r[k] for k in ("aprovada", "metricas", "ganho_ic95", "teste", "semanas_teste", "treinada_em")}
+        rede = {k: r[k] for k in ("aprovada", "metricas", "ganho_ic95", "teste", "semanas_teste", "treinada_em", "metricas_muito_fogo", "razao_soma", "limite")}
         if r["aprovada"] and not faltam and list(mun) == r["nomes"]:
             X = np.array([[rec.get((d, m), (0, 0))[0] for m in mun] for d in dias], dtype=float)
             v = R.prever(r, R.variaveis(X, date.fromisoformat(dias[0]), np.array(r["clima"]), len(X) - 1))
@@ -128,7 +128,10 @@ def main(hoje=None):
         if len(anos_ok) >= 10:
             item["media7"] = round(sum(por_ano[m].values()) / len(anos_ok), 1)
         if m in prev:
-            item["prev7"] = prev[m]
+            if item["ref7"] < rede["limite"]:
+                item["prev7"] = prev[m]
+            else:
+                item["sem_prev"] = True
         saida[f["properties"]["nome"]] = item
     gravar("agora.json", {
         "atualizado": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "ate": ate, "dias": dias, "faltam": faltam,

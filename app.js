@@ -46,7 +46,7 @@ async function iniciarConsulta(sel, alvo) {
       const t = document.createElementNS(NS, 'title'); t.textContent = `${dBR(d.dias[i])}: ${falta ? 'sem dado' : pl(v, 'foco', 'focos')}`; r.append(t); s.append(r); });
     [[0, d.dias[0], 'start'], [L, d.ate, 'end']].forEach(([x, t, a]) => { const e = document.createElementNS(NS, 'text'); e.setAttribute('x', x); e.setAttribute('y', A + 17); e.setAttribute('text-anchor', a); e.textContent = dBR(t).slice(0, 5); s.append(e); });
     const mt = document.createElementNS(NS, 'text'); mt.setAttribute('x', 0); mt.setAttribute('y', 11); mt.textContent = `Focos por dia (máximo: ${mx})`; s.append(mt);
-    f.push(s);
+    f.push(s, el('p', 'Um dia com zero não prova que não houve fogo: o satélite de referência passa poucas vezes, deixa faixas sem cobertura e não vê através de nuvens.', 'src'));
     if (d.tem_locais) {
       const p = m.perto; f.push(el('h3', `A até ${d.raio_km} km de uma detecção dos últimos 3 dias`));
       if (p.comunidade + p.escola + p.saude === 0) f.push(el('p', 'Nenhum local do OpenStreetMap neste raio. O mapa colaborativo é incompleto, principalmente na zona rural: isso não quer dizer que não haja gente perto do fogo.'));
@@ -57,6 +57,7 @@ async function iniciarConsulta(sel, alvo) {
     }
     if (m.prev7 != null) { f.push(el('h3', 'Estimativa experimental da rede neural'));
       f.push(el('p', m.prev7 === 0 ? 'Para os próximos 7 dias, a rede estima poucos focos ou nenhum pelo satélite de referência. Isso não significa ausência de risco.' : `Para os próximos 7 dias, a rede estima cerca de ${pl(m.prev7, 'foco', 'focos')} pelo satélite de referência. Não use este número para decidir se um lugar é seguro.`)); }
+    if (m.sem_prev) f.push(el('h3', 'Estimativa da rede neural'), el('p', 'Não mostramos estimativa aqui. Nos testes, a rede errou demais em municípios com muito fogo, como este agora.'));
     alvo.replaceChildren(...f);
     if (location.protocol !== 'file:') history.replaceState(null, '', '?m=' + encodeURIComponent(n) + location.hash);
   };
@@ -70,8 +71,8 @@ async function mostrarRede(alvo) {
   const nomes = Object.entries(r.metricas).sort((a, b) => a[1] - b[1]);
   const t = el('table'), h = el('tr'); h.append(el('th', 'Método'), el('th', 'Erro médio (focos por município em 7 dias)')); t.append(h);
   nomes.forEach(([n, v]) => { const l = el('tr'); l.append(el('td', n), el('td', v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}))); t.append(l); });
-  alvo.replaceChildren(el('p', r.aprovada ? 'No teste, a rede errou menos que o melhor método simples. Por isso a estimativa aparece na consulta por município.'
-    : 'No teste, a rede não superou com segurança o melhor método simples. Por isso a estimativa não é mostrada.'), t,
+  alvo.replaceChildren(el('p', r.aprovada ? `Em municípios com menos de ${r.limite} focos na semana, a rede errou menos que o melhor método simples. A estimativa aparece só para eles. Onde há mais fogo, ela não é confiável e não é mostrada.`
+    : 'No teste, a rede não superou com segurança o melhor método simples, ou errou o total de focos por mais de 15%. Por isso a estimativa não é mostrada.'), t,
     el('p', `Teste com ${r.semanas_teste} semanas (${r.teste}) que não entraram no treino. Treinada em ${dBR(r.treinada_em)}.`, 'src'));
 }
 
@@ -82,7 +83,7 @@ const RESPOSTAS = [
   [/denunci|criminos|quem (botou|colocou|causou)|multa/, 'Para denunciar queimada ilegal, ligue para a Linha Verde do Ibama: 0800 061 8080. Fogo em andamento é com os Bombeiros: 193. Este site não aponta responsáveis.'],
   [/telefone|numero|ligar|contato|bombeiro/, 'Bombeiros: 193. SAMU: 192. Defesa Civil: 199. Denúncia ao Ibama: 0800 061 8080.'],
   [/fumaca|mascara|respira|saude|proteg|tosse|asma/, 'Use máscara ao sair, de preferência PFF2. Feche portas e janelas quando houver muita fumaça, evite exercício ao ar livre e beba água. Crianças, idosos, gestantes e pessoas com doença crônica devem ficar longe da fumaça. Com sintomas, procure a UBS ou a emergência.'],
-  [/previs|proxim|amanha|semana que vem|rede neural|vai queimar/, 'A rede neural estima os focos dos próximos 7 dias por município. Ela só aparece na consulta se tiver errado menos que métodos simples no teste. É experimental e não serve como alerta.'],
+  [/previs|proxim|amanha|semana que vem|rede neural|vai queimar/, 'A rede neural estima os focos dos próximos 7 dias por município. Ela só aparece para municípios com pouco fogo na semana, porque erra demais onde há muito fogo. É experimental e não serve como alerta.'],
   [/diferenca|o que e (um )?foco|foco de calor|area queimada|cicatriz|hectare/, 'Foco é um ponto onde o satélite detectou calor. Não informa o tamanho do fogo. Área queimada é o contorno do que queimou, medido em hectares, com imagens de antes e depois.'],
   [/fonte|dado|satelite|de onde/, 'Os focos vêm do INPE e da NASA. A área queimada por município vem do Monitor do Fogo, do MapBiomas. A população vem do Censo 2022, e os locais próximos, do OpenStreetMap.'],
   [/quem (fez|e)|autora|criou|projeto/, 'O site é um projeto independente de Fernanda Carine Soares Mendes, mestranda em Engenharia Aeroespacial na UEMA. Não é canal oficial.'],

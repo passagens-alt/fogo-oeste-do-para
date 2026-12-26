@@ -1,5 +1,5 @@
 """Comunidades, escolas e unidades de saúde do OpenStreetMap, e população do Censo 2022 (IBGE)."""
-import json, os, urllib.parse
+import re, json, os, urllib.parse
 from shapely.geometry import Point, shape
 from shapely.strtree import STRtree
 from comum import baixar, gravar, municipios, norm
@@ -34,7 +34,7 @@ def main():
         raise RuntimeError(f"Poucos locais ({len(saida)}): resposta suspeita, mantendo os anteriores.")
     pop = {}
     for l in json.loads(baixar(IBGE))[1:]:
-        pop[norm(l["D1N"].rsplit("(", 1)[0])] = [l["D1C"], int(l["V"])]
+        pop[norm(re.sub(r"\s*(-\s*PA|\(PA\))\s*$", "", l["D1N"]))] = [l["D1C"], int(l["V"])]
     gravar("locais.json", {"locais": saida, "populacao": pop})
     print(len(saida), "locais;", len(pop), "municípios com população")
 

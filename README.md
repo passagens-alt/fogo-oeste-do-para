@@ -29,7 +29,7 @@ Página informativa com focos de calor por satélite, municípios com maior áre
 - **Focos em 7 dias e média histórica:** satélite de referência do INPE (AQUA_M-T), mesmos dias do ano desde 2003.
 - **Detecções em 3 dias:** VIIRS (NOAA-20, NOAA-21, Suomi NPP). O mesmo fogo pode ser contado várias vezes.
 - **Locais próximos:** comunidades, escolas e unidades de saúde do OpenStreetMap a até 5 km de uma detecção. Moradias isoladas não são publicadas.
-- **Rede neural:** treino até 2021, validação em 2022 e 2023, teste de 2024 em diante, sem sorteio. A estimativa só é publicada se o erro for menor que o do melhor método simples, com intervalo de 95% acima de zero.
+- **Rede neural:** treino até 2021, validação em 2022 e 2023, teste de 2024 em diante, sem sorteio. A estimativa só é publicada se o erro for menor que o do melhor método simples, com intervalo de 95% acima de zero, e se a soma prevista ficar a até 15% da real. Municípios com 30 focos ou mais na semana não recebem estimativa: no primeiro teste a rede subestimou justamente esses casos. Essa regra foi criada depois de ver o teste, então só os dados de 2026 em diante podem confirmá-la.
 
 ## Como publicar os polígonos
 

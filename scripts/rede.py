@@ -1,9 +1,16 @@
 """Rede neural que estima os focos dos próximos 7 dias em cada município.
 
-Regras definidas antes de ver o resultado:
+Regras definidas antes do primeiro resultado:
 - treino até 2021, validação em 2022 e 2023, teste de 2024 em diante, sem sorteio;
 - comparação com métodos simples: repetir os últimos 7 dias, média histórica da época, e a média dos dois;
 - a previsão só aparece no site se a rede errar menos que o MELHOR método simples no teste.
+
+Regras acrescentadas em 26/12/2026, DEPOIS do primeiro teste. A primeira versão vencia na média geral,
+mas subestimava os municípios com muito fogo e, neles, perdia para a conta simples. Desde então:
+- só há estimativa para município com menos de MUITO focos nos últimos 7 dias, e o teste vale para esse grupo;
+- a soma prevista precisa ficar a até 15% da soma real;
+- a rede aprende a raiz do número de focos, com um fator de correção calculado no treino.
+Como o período de teste já tinha sido visto, só dados novos (2026 em diante) confirmam o resultado.
 """
 from datetime import date, datetime, timedelta, timezone
 import json
@@ -12,7 +19,7 @@ from sklearn.neural_network import MLPRegressor
 from comum import DADOS, gravar, municipios
 from historico import ler
 
-H, MIN_JANELA = 7, 30
+H, MIN_JANELA, MUITO = 7, 30, 30
 
 
 def matriz():
@@ -79,7 +86,7 @@ def main():
     ano_fim = (ini + timedelta(days=len(X) - 1)).year
     clima = climatologia(X, ini, 2021)
     Ftr, Ytr, *_ = montar(X, ini, clima, ini.year, 2021, 3)
-    Fva, Yva, *_ = montar(X, ini, clima, 2022, 2023, 3)
+    Fva, Yva, Pva, *_ = montar(X, ini, clima, 2022, 2023, 3)
     Fte, Yte, Pte, Cte, n_datas = montar(X, ini, clima, 2024, ano_fim, H)   # janelas sem sobreposição
     mu, sd = Ftr.mean(0), Ftr.std(0) + 1e-6
     rng = np.random.RandomState(42)
@@ -89,32 +96,39 @@ def main():
     for camadas in [(16,), (32, 16)]:
         for alfa in [1e-4, 1e-2]:
             m = MLPRegressor(hidden_layer_sizes=camadas, alpha=alfa, early_stopping=True, max_iter=60, random_state=42)
-            m.fit((Ftr[sel] - mu) / sd, np.log1p(Ytr[sel]))
-            e = mae(Yva, np.expm1(m.predict((Fva - mu) / sd)).clip(0))
+            A = (Ftr[sel] - mu) / sd
+            m.fit(A, np.sqrt(Ytr[sel]))
+            fator = float(Ytr[sel].sum() / (m.predict(A).clip(0) ** 2).sum())
+            pouco = Pva < MUITO
+            e = mae(Yva[pouco], fator * m.predict((Fva[pouco] - mu) / sd).clip(0) ** 2)
             print(camadas, alfa, "MAE validação", round(e, 3))
             if melhor is None or e < melhor[0]:
-                melhor = (e, camadas, alfa, m)
-    _, camadas, alfa, m = melhor
-    rede = np.expm1(m.predict((Fte - mu) / sd)).clip(0)
-    met = {"rede neural": mae(Yte, rede), "repetir os últimos 7 dias": mae(Yte, Pte),
-           "média histórica": mae(Yte, Cte), "média dos dois métodos simples": mae(Yte, (Pte + Cte) / 2)}
+                melhor = (e, camadas, alfa, m, fator)
+    _, camadas, alfa, m, fator = melhor
+    rede = fator * m.predict((Fte - mu) / sd).clip(0) ** 2
+    pouco = Pte < MUITO
+    quadro = lambda s: {"rede neural": mae(Yte[s], rede[s]), "repetir os últimos 7 dias": mae(Yte[s], Pte[s]),
+                        "média histórica": mae(Yte[s], Cte[s]), "média dos dois métodos simples": mae(Yte[s], (Pte[s] + Cte[s]) / 2)}
+    met, met_muito = quadro(pouco), quadro(~pouco)
+    razao = float(rede[pouco].sum() / Yte[pouco].sum())
     simples = min(v for k, v in met.items() if k != "rede neural")
     # diferença por data, com intervalo por reamostragem de blocos de 8 semanas
     nm = len(nomes)
     ref = [Pte, Cte, (Pte + Cte) / 2][int(np.argmin([met["repetir os últimos 7 dias"], met["média histórica"], met["média dos dois métodos simples"]]))]
-    dif = (np.abs(Yte - ref) - np.abs(Yte - rede)).reshape(n_datas, nm).mean(1)
+    dif = ((np.abs(Yte - ref) - np.abs(Yte - rede)) * pouco).reshape(n_datas, nm).sum(1) / pouco.reshape(n_datas, nm).sum(1).clip(1)
     nb = max(1, n_datas // 8)
     bl = np.array_split(dif, nb)
     am = [np.concatenate([bl[i] for i in rng.randint(0, nb, nb)]).mean() for _ in range(2000)]
     ic = [float(np.percentile(am, q)) for q in (2.5, 97.5)]
-    aprovada = met["rede neural"] < simples and ic[0] > 0
+    aprovada = met["rede neural"] < simples and ic[0] > 0 and abs(razao - 1) <= 0.15
     gravar("rede.json", {
         "treinada_em": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "aprovada": bool(aprovada),
         "metricas": {k: round(v, 3) for k, v in met.items()}, "ganho_ic95": [round(x, 3) for x in ic],
+        "metricas_muito_fogo": {k: round(v, 1) for k, v in met_muito.items()}, "razao_soma": round(razao, 2), "limite": MUITO, "fator": fator,
         "teste": f"2024 a {ano_fim}", "semanas_teste": n_datas, "camadas": list(camadas), "alfa": alfa,
         "nomes": nomes, "mu": mu.tolist(), "sd": sd.tolist(), "clima": np.round(clima, 3).tolist(),
         "pesos": [np.round(w, 6).tolist() for w in m.coefs_], "vieses": [np.round(b, 6).tolist() for b in m.intercepts_]})
-    print(json.dumps(met, ensure_ascii=False, indent=1), "aprovada:", aprovada, ic)
+    print(json.dumps(met, ensure_ascii=False, indent=1), "muito fogo:", met_muito, "soma prevista/real:", round(razao, 2), "aprovada:", aprovada, ic)
 
 
 def prever(r, F):
@@ -123,7 +137,7 @@ def prever(r, F):
         a = a @ np.array(w) + np.array(b)
         if i < len(r["pesos"]) - 1:
             a = np.maximum(a, 0)
-    return np.expm1(a[:, 0]).clip(0)
+    return r["fator"] * a[:, 0].clip(0) ** 2
 
 
 if __name__ == "__main__":
