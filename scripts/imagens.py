@@ -58,8 +58,9 @@ def main():
             ruim = ~np.isin(scl, (4, 5, 6, 7, 11))
             for b in pilha:
                 v = ler(it["assets"][b]["href"], tr).astype(np.float32)
-                rb = (it["assets"][b].get("raster:bands") or [{}])[0]
-                r = v * rb.get("scale", 1e-4) + rb.get("offset", 0)
+                r = v * 1e-4   # o Element 84 já aplicou o deslocamento de -1000 nos arquivos
+                if not it["properties"].get("earthsearch:boa_offset_applied", True):
+                    r -= .1
                 r[(v == 0) | ruim] = np.nan
                 pilha[b].append(r)
         m = {}
