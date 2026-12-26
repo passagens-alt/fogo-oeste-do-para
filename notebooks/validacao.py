@@ -143,6 +143,7 @@ def poligonos(mapa, mes, x0, y0, crs="EPSG:32721", passo=20, min_ha=0.5):
     from rasterio.features import shapes, sieve
     from rasterio.transform import from_origin
     from rasterio.warp import transform_geom
+    from shapely import make_valid
     from shapely.geometry import mapping, shape
     px = int(np.ceil(min_ha * 1e4 / passo ** 2))
     limpo = sieve(mapa.astype(np.uint8), px, connectivity=8).astype(bool) & mapa
@@ -150,7 +151,7 @@ def poligonos(mapa, mes, x0, y0, crs="EPSG:32721", passo=20, min_ha=0.5):
     tr, saida = from_origin(x0, y0, passo, passo), []
     for g, v in shapes(r, mask=limpo, connectivity=8, transform=tr):
         s = shape(g)
-        geo = mapping(s.simplify(10, preserve_topology=True))
+        geo = mapping(make_valid(s.simplify(10, preserve_topology=True)))      # manchas que se tocam no canto
         saida.append({"type": "Feature", "properties": {"mes": int(v), "area_ha": round(s.area / 1e4, 2)},
                       "geometry": transform_geom(crs, "EPSG:4326", geo, precision=5)})
     return {"type": "FeatureCollection", "features": saida}, limpo

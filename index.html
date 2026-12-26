@@ -124,7 +124,11 @@ table{border-collapse:collapse;width:100%;max-width:620px;font-size:15px;margin:
 <section id="delimitacao"><h2>Áreas queimadas delimitadas por este projeto</h2>
 <div id="semdados"><p><strong>Ainda não há resultado publicado.</strong> A próxima etapa é delimitar as cicatrizes de fogo na Reserva Extrativista Tapajós-Arapiuns, de agosto a dezembro de 2026, com imagens Sentinel-2.</p>
 <p>Um foco é um ponto de calor. A cicatriz é o contorno do que queimou, e só ela permite medir a área. Os polígonos aparecerão no mapa desta página, com mês e tamanho, depois de conferidos.</p></div>
-<div id="comdados" hidden><p id="resumo"></p><p><a href="dados/area_queimada_resex.geojson" download>Baixar os polígonos (GeoJSON)</a></p></div>
+<div id="comdados" hidden><div class="warn"><p><strong>Resultado preliminar.</strong> Os pontos que treinaram e testaram este mapa foram lidos por inteligência artificial (Claude), nas imagens de satélite. Nenhuma pessoa conferiu ainda. Não use para fiscalização, indenização nem para decidir se um lugar é seguro.</p></div>
+<p id="resumo"></p>
+<p><strong>Estimativa corrigida: cerca de 1.580 hectares</strong> queimados na Reserva Extrativista Tapajós-Arapiuns entre 1º de agosto e 23 de dezembro de 2026. A margem vai de 605 a 3.069 hectares.</p>
+<ul class="plain"><li><strong>O mapa deixa fogo de fora.</strong> No teste, encontrou 8 de 12 pontos queimados. Lugar sem mancha amarela pode ter queimado.</li><li>Ele não marcou nenhum dos pontos lidos como não queimados.</li><li>Perdeu os três pontos de campo natural queimados em agosto.</li><li>Em dezembro, parte da reserva estava coberta por nuvens.</li></ul>
+<p>Um foco é um ponto de calor. A cicatriz é o contorno do que queimou, e só ela permite medir a área. <a href="https://github.com/passagens-alt/fogo-oeste-do-para/blob/main/notebooks/RESULTADOS_03.md">Método e números completos</a>.</p><p><a href="dados/area_queimada_resex.geojson" download>Baixar os polígonos (GeoJSON)</a></p></div>
 <p>O método foi testado antes no <a href="https://passagens-alt.github.io/area-queimada-chapada-mesas/">Parque Nacional da Chapada das Mesas (MA)</a>.</p>
 </section>
 
@@ -132,7 +136,7 @@ table{border-collapse:collapse;width:100%;max-width:620px;font-size:15px;margin:
 <p>Uma rede neural pequena usa os focos recentes, a época do ano e a média histórica para estimar os focos dos próximos 7 dias em cada município. Ela é comparada com métodos simples, como repetir a semana anterior.</p>
 <div id="rede-quadro"><p>O resultado do teste aparece aqui depois do primeiro treino. Se a rede não superar os métodos simples, a estimativa não é publicada.</p></div>
 <p>A rede não conhece chuva, vento nem ação humana. Ela não prevê onde um incêndio vai começar.</p>
-<p><strong>Próximo teste:</strong> uma segunda rede vai tentar reconhecer cicatrizes de fogo nas imagens da Resex Tapajós-Arapiuns. Ela aprende com pontos classificados a olho e só será usada se vencer um método mais simples.</p>
+<p><strong>Segunda rede neural:</strong> outra rede reconhece cicatrizes de fogo nas imagens da Resex Tapajós-Arapiuns. Ela venceu um método mais simples (nota 0,76 contra 0,45, numa escala até 1) e desenhou as <a href="#delimitacao">áreas queimadas desta página</a>. O resultado é preliminar.</p>
 </section>
 
 <section id="oficiais"><h2>Onde acompanhar</h2>
@@ -209,9 +213,9 @@ const cor=v=>v>=75?'#d9622b':v>=64?'#f9a463':'#fdd9a5';
 fetch('dados/area_queimada_resex.geojson').then(r=>r.ok?r.json():Promise.reject()).then(g=>{
   if(!g.features||!g.features.length)return;
   const M={8:'agosto',9:'setembro',10:'outubro',11:'novembro',12:'dezembro'},nf=x=>Number(x).toLocaleString('pt-BR',{maximumFractionDigits:1});
-  L.geoJSON(g,{pane:'cicatriz',style:{color:'#ffe600',weight:1.5,fillColor:'#ffe600',fillOpacity:.3},onEachFeature:(f,l)=>l.bindPopup(`<strong>Área queimada</strong><br>Mês: ${M[f.properties.mes]||'não informado'}<br>Área: ${nf(f.properties.area_ha)} ha`)}).addTo(map);
+  L.geoJSON(g,{pane:'cicatriz',style:{color:'#ffe600',weight:1.5,fillColor:'#ffe600',fillOpacity:.3},onEachFeature:(f,l)=>l.bindPopup(`<strong>Área queimada (preliminar)</strong><br>Leitura por IA, sem conferência humana.<br>Mês: ${M[f.properties.mes]||'não informado'}<br>Área: ${nf(f.properties.area_ha)} ha`)}).addTo(map);
   const t=g.features.reduce((s,f)=>s+(+f.properties.area_ha||0),0);
-  $('resumo').textContent=`${nf(t)} ha delimitados em ${g.features.length.toLocaleString('pt-BR')} polígonos, em amarelo no mapa. Na floresta densa, leia como estimativa mínima.`;
+  $('resumo').textContent=`As manchas amarelas no mapa somam ${t.toLocaleString('pt-BR',{maximumFractionDigits:0})} hectares, em ${g.features.length.toLocaleString('pt-BR')} polígonos.`;
   $('semdados').hidden=true;$('comdados').hidden=false;
 }).catch(()=>{});
 }else{$('status').textContent='O mapa não carregou. Confira a internet ou use o BDQueimadas, do INPE.'}

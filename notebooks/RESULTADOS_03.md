@@ -1,6 +1,6 @@
 # Resultado preliminar do notebook 03 (26/12/2026)
 
-**Preliminar.** Os 400 pontos foram lidos por IA (Claude), não por uma pessoa. Falta a conferência humana de 60 pontos (`classificar.html?conferir`). Os polígonos não foram publicados.
+**Preliminar.** Os 400 pontos foram lidos por IA (Claude), não por uma pessoa. Falta a conferência humana de 60 pontos (`classificar.html?conferir`). Os polígonos foram publicados no site com esse aviso, por decisão da autora.
 
 Período: 1º de agosto a 23 de dezembro de 2026. Área: Resex Tapajós-Arapiuns.
 
