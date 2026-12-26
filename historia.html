@@ -1,68 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A história do fogo no oeste do Pará, 2026</title><meta name="description" content="O que aconteceu, onde, quem foi atingido e o que ainda não se sabe.">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fbfaf7;--paper:#fff;--ink:#1f2328;--muted:#5b6168;--line:#e4e1da;--accent:#b8321f;--soft:#f6e3de;--blue:#2b6cb0;
---c1:#fdd9a5;--c2:#f9a463;--c3:#d9622b}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--blue)}.wrap{max-width:980px;margin:0 auto;padding:0 20px}
-.sos{background:var(--accent);color:#fff}.sos .wrap{display:flex;flex-wrap:wrap;gap:4px 28px;padding-top:11px;padding-bottom:11px}
-.sos a{color:#fff;font-weight:600;white-space:nowrap}
-header{background:var(--paper);border-bottom:1px solid var(--line);padding:42px 0 28px}
-h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600}
-h1{font-size:clamp(30px,4.8vw,44px);line-height:1.12;margin:0 0 14px}h2{font-size:28px;line-height:1.2;margin:0 0 12px}
-h3{font-size:17px;margin:24px 0 6px}p{margin:0 0 14px}section{padding:40px 0 8px}
-.lede{font-size:18px;color:var(--muted);max-width:720px;margin:0}.by{margin:16px 0 0;font-size:14px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 0;padding:0;list-style:none}
-.stats li{border-top:2px solid var(--ink);padding:10px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}
-.stats b{display:block;font:600 28px/1.15 "Source Serif 4",Georgia,serif;color:var(--ink);margin-bottom:4px}
-nav{position:sticky;top:0;z-index:1100;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;scrollbar-width:none;gap:20px;overflow-x:auto;padding-top:11px;padding-bottom:11px;font-size:14px}
-@media(min-width:900px){nav .wrap{flex-wrap:wrap;row-gap:4px;overflow:visible}}
-nav a{color:var(--muted);text-decoration:none;white-space:nowrap}nav a:hover{color:var(--ink)}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-#map{height:580px;background:#dfe6e9;z-index:0}
-.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px 14px;font-size:14px;border-bottom:1px solid var(--line)}
-.bar label{display:inline-flex;align-items:center;gap:7px;min-height:32px}.bar+#map+.bar{border-bottom:0;border-top:1px solid var(--line)}
-.bar input[type=date],.bar select{font:inherit;padding:5px 8px;border:1px solid #bdb9ae;border-radius:6px;background:#fff;color:var(--ink)}
-.bar input[type=checkbox]{width:17px;height:17px;accent-color:var(--ink)}
-.sw{width:14px;height:14px;display:inline-block;border:1px solid rgba(0,0,0,.3);border-radius:3px}
-.dot{width:9px;height:9px;border-radius:50%;background:#ee2a24;display:inline-block}
-#status{font-size:14px;color:var(--muted);padding:0 14px 12px;margin:0}
-.warn{border:1px solid #e2b3a9;background:var(--soft);padding:13px 16px;border-radius:8px;margin:16px 0 20px}.warn p:last-child{margin:0}
-.rows{list-style:none;padding:0;margin:14px 0 10px}
-.rows li{display:grid;grid-template-columns:150px 1fr 88px;gap:12px;align-items:center;padding:5px 0;font-size:15px}
-.rows i{display:block;height:16px;border-radius:0 3px 3px 0;background:var(--c3)}.rows span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.src{font-size:13.5px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 34px}
-ul.plain{padding-left:19px;margin:0 0 14px}ul.plain li{margin-bottom:6px}
-.links{list-style:none;padding:0;margin:0}.links li{padding:11px 0;border-bottom:1px solid var(--line)}.links a{font-weight:600}
-footer{margin-top:40px;padding:24px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
-.uc{color:#fff;font:600 12px/1.2 "Inter",sans-serif;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000;text-align:center;white-space:nowrap}
-.leaflet-popup-content{font:14px/1.5 "Inter",sans-serif}
-a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7db3ea;outline-offset:2px}
-@media(max-width:720px){#map{height:440px}.two{grid-template-columns:1fr}header{padding-top:28px}.stats{grid-template-columns:1fr}
-.rows li{grid-template-columns:118px 1fr 74px;gap:8px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.consulta select{font:inherit;padding:9px 12px;border:1px solid #bdb9ae;border-radius:6px;background:#fff;color:var(--ink);min-width:min(320px,100%)}
-.serie{width:100%;height:auto;margin:22px 0 4px;display:block}.serie text{font:12px "Inter",sans-serif;fill:var(--muted)}
-#resultado{min-height:260px}
-.log{height:300px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.log p{margin:0;padding:9px 13px;border-radius:10px;max-width:86%;line-height:1.5}
-.log .ele{background:#f3f1ec;align-self:flex-start}.log .eu{background:#dfe9f4;align-self:flex-end}
-.pergunta{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}.pergunta input{flex:1;min-width:0;font:inherit;padding:9px 12px;border:1px solid #bdb9ae;border-radius:6px}
-button{font:inherit;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:9px 16px}
-.sug{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}.sug button{background:#fff;color:var(--ink);border-color:#bdb9ae;padding:6px 11px;font-size:14px}
-button:focus-visible{outline:3px solid #7db3ea;outline-offset:2px}
-table{border-collapse:collapse;width:100%;max-width:620px;font-size:15px;margin:0 0 14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th:last-child,td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.linha{list-style:none;margin:0;padding:0}.linha li{display:grid;grid-template-columns:170px 1fr;gap:0 34px;padding:34px 0;border-top:1px solid var(--line)}
-.linha li>*{grid-column:2}.linha .q{grid-column:1;grid-row:1/4;font-weight:600;color:var(--accent)}.linha h2{font-size:26px}
-@media(max-width:720px){.linha li{display:block;padding:26px 0}.linha .q{margin:0 0 6px}}
-</style></head><body><div class="sos"><div class="wrap"><span>Incêndio agora: <a href="tel:193">Bombeiros 193</a></span><span>Denúncia ao Ibama: <a href="tel:08000618080">0800 061 8080</a></span></div></div>
-<header><div class="wrap"><p><a href="index.html">Voltar ao mapa</a></p><h1>A história do fogo no oeste do Pará</h1><p class="lede">Do avanço em outubro à fumaça na véspera de Natal, o que foi noticiado e o que ainda não se sabe.</p><p class="by">Fernanda Carine Soares Mendes. Texto revisado em 26/12/2026.</p></div></header>
+<link rel="stylesheet" href="estilo.css"></head><body><div class="sos"><div class="wrap"><span>Incêndio agora: <a href="tel:193">Bombeiros 193</a></span><span>Denúncia ao Ibama: <a href="tel:08000618080">0800 061 8080</a></span></div></div>
+<nav class="menu" aria-label="Páginas"><div class="wrap"><a class="marca-site" href="index.html">Fogo no Pará</a><a href="index.html#mapa">Mapa</a><a href="index.html#consulta">Seu município</a><a href="index.html#fumaca">Fumaça</a><a href="index.html#delimitacao">Área queimada</a><a href="historia.html">A história</a><a href="3d.html">Mapa 3D</a></div></nav><header class="wrap abre"><h1>A história do fogo no oeste do Pará</h1><p class="lede">Do avanço em outubro à fumaça na véspera de Natal, o que foi noticiado e o que ainda não se sabe.</p><p class="src">Fernanda Carine Soares Mendes. Texto revisado em 26/12/2026.</p></header>
 <main class="wrap"><ol class="linha"><li><p class="q">Outubro</p><h2>O fogo avança do pasto para a floresta</h2><p>Imagens da NASA mostram a área queimada crescendo a sudeste de Santarém entre 7 e 23 de outubro. Com o El Niño, o norte do Brasil ficou mais seco que o normal.</p><p class="src">Fonte: <a href="https://science.nasa.gov/earth/earth-observatory/hunting-for-hidden-fires-in-the-amazon/">NASA Earth Observatory</a></p></li><li><p class="q">11 de novembro</p><h2>O Pará declara emergência</h2><p>O estado decreta emergência ambiental e climática e proíbe o uso do fogo em pastos e na limpeza de áreas agrícolas.</p><p class="src">Fonte: <a href="https://science.nasa.gov/earth/earth-observatory/hunting-for-hidden-fires-in-the-amazon/">NASA Earth Observatory</a></p></li><li><p class="q">13 de novembro</p><h2>O fogo chega ao território Borari</h2><p>A Brigada de Alter estima 564 hectares atingidos no território indígena Borari, em Alter do Chão.</p><p class="src">Fonte: <a href="https://estadodoparaonline.com/incendios-ja-atingiram-area-correspondente-a-800-campos-de-futebol-do-territorio-indigena-borari-em-alter-do-chao">Estado do Pará Online</a></p></li><li><p class="q">Novembro</p><h2>Um recorde para o mês</h2><p>O Pará soma 1,19 milhão de hectares queimados, metade de tudo o que queimou no país no mês. Mais da metade dessa área era floresta.</p><p class="src">Fonte: <a href="https://portalamazonia.com/meio-ambiente/area-queimada-para-novembro-2026/">MapBiomas, no Portal Amazônia</a></p></li><li><p class="q">2 e 3 de dezembro</p><h2>A Aldeia Zaire é ameaçada</h2><p>Um incêndio de grandes proporções atinge a aldeia, do povo Tupaiu, dentro da Resex Tapajós-Arapiuns, e ameaça comunidades vizinhas.</p><p class="src">Fonte: <a href="https://soumaispop.com.br/2026/12/04/incendios-de-grandes-proporcoes-na-aldeia-indigena-no-baixo-tapajos-em-santarem-pa/">Sou Mais Pop</a></p></li><li><p class="q">24 de dezembro</p><h2>Véspera de Natal sob fumaça</h2><p>Santarém amanhece com o ar em nível péssimo. No dia anterior, 12 pessoas precisaram de atendimento por causa da fumaça.</p><p class="src">Fonte: <a href="https://www.otempo.com.br/brasil/2026/12/24/santarem-pa-volta-a-amanhecer-sob-fumaca-e-tem-ar-em-nivel-pessimo-na-vespera-de-natal">O Tempo</a></p></li></ol>
 <section><h2>O que ainda não sabemos</h2><ul class="plain">
 <li>Quanto queimou dentro de cada comunidade e de cada reserva. Este projeto tem uma <a href="index.html#delimitacao">estimativa preliminar</a> para a Resex Tapajós-Arapiuns.</li>
 <li>Quanto fogo passou sob a copa das árvores sem ser visto pelos satélites.</li>
 <li>Quem começou cada incêndio. Há investigações em andamento, e esta página não aponta responsáveis.</li></ul>
-<p><a href="index.html#consulta">Veja como está o seu município</a> ou <a href="index.html#fumaca">como se proteger da fumaça</a>.</p></section></main><footer><div class="wrap">Projeto independente e educativo. Não é canal oficial de alerta nem representa órgão público. Feito com apoio de assistente de IA (Claude, da Anthropic). Erros e sugestões: <a href="https://github.com/passagens-alt/fogo-oeste-do-para/issues">registre no GitHub</a>.</div></footer></body></html>
+<p><a href="index.html#consulta">Veja como está o seu município</a> ou <a href="index.html#fumaca">como se proteger da fumaça</a>.</p></section></main><footer><div class="wrap"><p>Projeto independente e educativo. Não é canal oficial de alerta nem representa órgão público. Feito com apoio de assistente de IA (Claude, da Anthropic). Erros e sugestões: <a href="https://github.com/passagens-alt/fogo-oeste-do-para/issues">registre no GitHub</a>.</p></div></footer></body></html>

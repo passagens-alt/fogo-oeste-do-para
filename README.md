@@ -10,9 +10,10 @@ Página informativa com focos de calor por satélite, municípios com maior áre
 
 | Arquivo | Conteúdo |
 |---|---|
-| `index.html`, `app.js` | Página principal: mapa de focos, consulta por município, assistente, rede neural |
+| `index.html`, `app.js`, `estilo.css` | Página principal: antes e depois, situação da semana, mapa de focos, consulta por município, histórico, área queimada na Resex |
 | `historia.html` | Linha do tempo do fogo em 2026, com fontes |
 | `3d.html` | Mapa 3D dos municípios |
+| `imagens/` | Sentinel-2 de antes e depois, geradas por `scripts/imagens.py` (ação *Imagens de antes e depois*) |
 | `scripts/` | Rotinas que geram os dados |
 | `.github/workflows/` | Atualização diária e semanal automáticas |
 | `chat/` | Como ligar uma IA generativa ao assistente (opcional) |
@@ -45,6 +46,8 @@ Salve o resultado como `dados/area_queimada_resex.geojson` (WGS 84), com as prop
 - Locais: © colaboradores do OpenStreetMap (ODbL). População: Censo 2022, IBGE
 - Malha municipal: [municipal-brazilian-geodata](https://github.com/luizpedone/municipal-brazilian-geodata), simplificada
 - Imagem de fundo: Esri World Imagery
+- Antes e depois: Copernicus Sentinel-2, 2026, via Element 84 Earth Search
+- Letra: Archivo (licença SIL OFL)
 
 ## Limites
 

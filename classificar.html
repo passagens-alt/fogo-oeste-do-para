@@ -2,8 +2,9 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Classificar pontos: queimou ou não?</title><meta name="robots" content="noindex">
 <style>
-:root{--bg:#fbfaf6;--ink:#22201c;--muted:#5d5850;--line:#dcd8ce;--fogo:#b83020;--ok:#2f6b3a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@font-face{font-family:Archivo;src:url(fontes/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--bg:#fff;--ink:#12241c;--muted:#4c5f55;--line:#cfdad3;--fogo:#cf3a1b;--ok:#17553b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:860px;margin:0 auto;padding:14px 14px 40px}h1{font-size:21px;margin:0 0 4px}h2{font-size:18px;margin:22px 0 6px}
 #topo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}#conta{color:var(--muted);font-variant-numeric:tabular-nums}
 progress{width:100%;height:8px;margin:6px 0 10px;accent-color:var(--ok)}
@@ -16,7 +17,7 @@ figure{margin:0}canvas{width:100%;aspect-ratio:1;display:block;border-radius:4px
 figcaption{font-size:14px;color:var(--muted);text-align:center;padding-top:2px}
 #resp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0}#resp button{padding:10px 4px}
 #nao{width:100%;background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600;margin-top:12px}
-#resp button{border-color:var(--fogo);color:var(--fogo);font-weight:600}#resp button.sel,#nsei.sel{background:var(--fogo);color:#fff}#nao.sel{outline:3px solid #22201c;outline-offset:2px}
+#resp button{border-color:var(--fogo);color:var(--fogo);font-weight:600}#resp button.sel,#nsei.sel{background:var(--fogo);color:#fff}#nao.sel{outline:3px solid #12241c;outline-offset:2px}
 .linha{display:flex;gap:8px;margin-top:8px}.linha button{flex:1}.perg{margin:14px 0 0;font-weight:600}
 #aviso{min-height:1.5em;color:var(--muted);font-size:14px;margin:8px 0}li{margin:4px 0}a{color:#2f5f8f}
 </style></head><body><main>

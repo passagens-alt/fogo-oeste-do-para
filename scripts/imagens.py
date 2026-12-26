@@ -76,7 +76,7 @@ def main():
         for tipo, bandas, mx in (("natural", ("red", "green", "blue"), (.17, .155, .13)), ("fogo", ("swir22", "nir08", "red"), (.35, .45, .20))):
             q = np.stack([np.clip(m[b] / k, 0, 1) ** .75 for b, k in zip(bandas, mx)], -1)
             im = Image.fromarray((q * 255).astype(np.uint8))
-            if tipo == "natural":
+            if tipo == "natural" and nome in ("antes", "dezembro"):
                 im.save(SAIDA / f"resex_{nome}_natural.webp", quality=82, method=6)
             im.crop((CX - ZL // 2, CY - ZA // 2, CX + ZL // 2, CY + ZA // 2)).save(SAIDA / f"perto_{nome}_{tipo}.webp", quality=86, method=6)
         info["cenas"][nome] = [t[1]["properties"]["datetime"][:10] for t in cand[:3]]
