@@ -33,13 +33,14 @@ def main(hoje=None):
     hoje = hoje or datetime.now(timezone.utc).date()
     mun = municipios()
     rec, dias_ok = ler_recente()
-    pontos, falhas = [], 0
+    pontos, falhas, falhou_recente = [], 0, False
     # O INPE ainda completa os últimos dias: os 3 mais recentes são sempre baixados de novo.
     for i in range(DIAS, 0, -1):
         d = (hoje - timedelta(days=i)).isoformat()
         if d in dias_ok and i > 3:
             continue
         if falhas >= 2:                       # servidor fora do ar: não insiste nos outros dias
+            falhou_recente = True
             break
         try:
             z = baixar(f"{INPE}/diario/Brasil/focos_diario_br_{d.replace('-', '')}.csv")
@@ -47,6 +48,7 @@ def main(hoje=None):
         except RedeIndisponivel as e:
             print("AVISO:", e)
             falhas += 1
+            falhou_recente |= i <= 3
             continue
         if z is None:
             print("AVISO: sem arquivo do dia", d)
@@ -64,6 +66,8 @@ def main(hoje=None):
                 if i <= 3:
                     pontos.append((la, lo))
         dias_ok.add(d)
+    if falhou_recente:                        # sem os pontos recentes, a lista de locais próximos sairia errada
+        raise SystemExit("O INPE não respondeu para os últimos 3 dias. O arquivo anterior foi mantido.")
     if not dias_ok:
         raise SystemExit("Nenhum dia disponível. O arquivo anterior foi mantido.")
     corte = (hoje - timedelta(days=400)).isoformat()
