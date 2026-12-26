@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import rasterio
 from PIL import Image
+from scipy.ndimage import binary_dilation
 from pyproj import Transformer
 from rasterio.enums import Resampling
 from rasterio.vrt import WarpedVRT
@@ -15,7 +16,9 @@ from shapely.geometry import shape
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "imagens"
-CRS, L, A = "EPSG:32721", 1440, 810
+CRS, L, A = "EPSG:32721", 1920, 1000
+CX, CY = 1270, 450          # onde o centro da mancha cai na imagem (sobra espaço para o título à esquerda)
+ZL, ZA = 560, 420           # recorte de perto
 PERIODOS = {"antes": ("2026-06-01", "2026-07-31"), "outubro": ("2026-10-10", "2026-11-05"),
             "novembro": ("2026-11-05", "2026-12-01"), "dezembro": ("2026-12-01", "2026-12-24")}
 
@@ -38,7 +41,7 @@ def main():
     c = shape(maior["geometry"]).centroid
     print("maior mancha:", maior["properties"], c)
     x, y = Transformer.from_crs(4326, CRS, always_xy=True).transform(c.x, c.y)
-    tr = from_origin(x - L * 5, y + A * 5, 10, 10)
+    tr = from_origin(x - CX * 10, y + CY * 10, 10, 10)
     SAIDA.mkdir(exist_ok=True)
     info = {"centro": [round(c.x, 5), round(c.y, 5)], "metros_por_pixel": 10, "cenas": {}}
     for nome, (ini, fim) in PERIODOS.items():
@@ -55,21 +58,27 @@ def main():
             continue
         pilha = {b: [] for b in ("red", "green", "blue", "nir08", "swir22")}
         for limpo, it, scl in cand[:3]:
-            ruim = ~np.isin(scl, (4, 5, 6, 7, 11))
+            ruim = binary_dilation(np.isin(scl, (3, 8, 9, 10)), iterations=6)   # nuvem e sombra, com margem
             for b in pilha:
                 v = ler(it["assets"][b]["href"], tr).astype(np.float32)
                 r = v * 1e-4   # o Element 84 já aplicou o deslocamento de -1000 nos arquivos
                 if not it["properties"].get("earthsearch:boa_offset_applied", True):
                     r -= .1
-                r[(v == 0) | ruim] = np.nan
-                pilha[b].append(r)
+                pilha[b].append((r, ruim | (v == 0)))
         m = {}
         for b, vs in pilha.items():
-            med = np.nanmedian(np.stack(vs), 0)
-            m[b] = np.where(np.isnan(med), np.nanmedian(med), med)
+            r, falta = vs[0][0].copy(), vs[0][1].copy()     # a cena mais limpa manda; as outras só tapam nuvens
+            for r2, f2 in vs[1:]:
+                usa = falta & ~f2
+                r[usa] = r2[usa]
+                falta &= ~usa
+            m[b] = r
         for tipo, bandas, mx in (("natural", ("red", "green", "blue"), (.17, .155, .13)), ("fogo", ("swir22", "nir08", "red"), (.35, .45, .20))):
             q = np.stack([np.clip(m[b] / k, 0, 1) ** .75 for b, k in zip(bandas, mx)], -1)
-            Image.fromarray((q * 255).astype(np.uint8)).save(SAIDA / f"resex_{nome}_{tipo}.webp", quality=84, method=6)
+            im = Image.fromarray((q * 255).astype(np.uint8))
+            if tipo == "natural":
+                im.save(SAIDA / f"resex_{nome}_natural.webp", quality=82, method=6)
+            im.crop((CX - ZL // 2, CY - ZA // 2, CX + ZL // 2, CY + ZA // 2)).save(SAIDA / f"perto_{nome}_{tipo}.webp", quality=86, method=6)
         info["cenas"][nome] = [t[1]["properties"]["datetime"][:10] for t in cand[:3]]
         print(nome, info["cenas"][nome], {b: round(float(np.median(v)), 4) for b, v in m.items()})
     (SAIDA / "info.json").write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
