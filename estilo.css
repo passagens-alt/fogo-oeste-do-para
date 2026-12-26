@@ -43,9 +43,9 @@ footer{background:var(--nevoa);padding:32px 0 48px;font-size:16px;color:var(--ci
 .comp input:focus-visible~.fio{outline:4px solid #2a7fd0;outline-offset:2px}
 .comp .fio span{position:absolute;top:20px;white-space:nowrap;background:#fff;color:var(--tinta);font:700 17px/1 var(--titulo);padding:9px 12px}
 .comp .fio .a{right:14px}.comp .fio .d{left:14px}
-.titulo{position:absolute;left:0;bottom:0;z-index:3;background:var(--papel);width:min(47%,640px);padding:34px 40px 26px max(28px,calc((100vw - 1200px)/2 + 28px))}
+.titulo{position:absolute;left:0;bottom:0;z-index:3;background:var(--papel);width:min(47%,640px);padding:34px 40px 26px max(28px,calc((100% - 1200px)/2 + 28px))}
 .titulo p{margin:0 0 12px}.titulo .lede{font-size:19px;line-height:1.5}.titulo .src{margin:0}
-@media(min-width:1280px){.titulo{width:calc((100vw - 1200px)/2 + 590px)}}
+@media(min-width:1280px){.titulo{width:calc((100% - 1200px)/2 + 590px)}}
 .legenda{padding:14px 0 0;margin:0;font-size:16px;color:var(--cinza);max-width:100ch}
 /* agora */
 .agora{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:48px 64px;align-items:start}
