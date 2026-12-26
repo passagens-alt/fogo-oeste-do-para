@@ -1,0 +1,32 @@
+# Toda segunda: histórico, locais, treino e teste da rede neural. Rode à mão na primeira vez.
+name: Atualização semanal
+on:
+  schedule:
+    - cron: "41 7 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dados
+jobs:
+  semanal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python scripts/historico.py
+      - name: Locais e população
+        run: python scripts/locais.py
+        continue-on-error: true
+      - name: Rede neural
+        run: python scripts/rede.py
+      - run: python scripts/atualizar.py
+      - name: Salvar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados
+          git diff --cached --quiet || (git commit -m "Atualização semanal" && git pull --rebase && git push)
