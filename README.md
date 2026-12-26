@@ -16,7 +16,8 @@ Página informativa com focos de calor por satélite, municípios com maior áre
 | `scripts/` | Rotinas que geram os dados |
 | `.github/workflows/` | Atualização diária e semanal automáticas |
 | `chat/` | Como ligar uma IA generativa ao assistente (opcional) |
-| `notebooks/` | Teste de viabilidade na Resex Tapajós-Arapiuns (ainda sem resultados) |
+| `notebooks/` | Resex Tapajós-Arapiuns: 01 viabilidade, 02 sorteio dos pontos, 03 mapa e exatidão (falta a classificação dos pontos) |
+| `classificar.html`, `amostras/` | Classificação visual dos 400 pontos |
 
 ## Primeira execução
 
