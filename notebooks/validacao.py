@@ -3,14 +3,15 @@ import numpy as np
 import pandas as pd
 
 VAR_REDE = ["dnbr", "dnbr_p25", "nbr_pre", "b4_pre", "b8a_pre", "b12_pre", "b4_pos", "b8a_pos", "b12_pos", "floresta"]
-CORTES = (150, 300)                                     # dNBR em milésimos: baixo, médio, alto
-NOMES = {1: "floresta, dNBR baixo", 2: "floresta, dNBR médio", 3: "floresta, dNBR alto",
-         4: "área aberta, dNBR baixo", 5: "área aberta, dNBR médio", 6: "área aberta, dNBR alto"}
-POR_ESTRATO = {1: 80, 2: 80, 3: 70, 4: 50, 5: 60, 6: 60}      # 400 pontos: metade calibra, metade valida
+CORTES_FLORESTA, CORTES_ABERTA = (150, 200, 300), (150, 300)      # dNBR em milésimos; só espalham os pontos
+NOMES = {1: "floresta, dNBR até 0,15", 2: "floresta, 0,15 a 0,20", 3: "floresta, 0,20 a 0,30", 4: "floresta, acima de 0,30",
+         5: "área aberta, dNBR até 0,15", 6: "área aberta, 0,15 a 0,30", 7: "área aberta, acima de 0,30"}
+POR_ESTRATO = {1: 80, 2: 70, 3: 76, 4: 74, 5: 30, 6: 30, 7: 40}   # 400 pontos: metade calibra, metade valida
 
 
 def estratos(dnbr, floresta, ok):
-    return np.where(ok, np.digitize(dnbr, CORTES) + np.where(floresta == 1, 1, 4), 0).astype(np.uint8)
+    e = np.where(floresta == 1, np.digitize(dnbr, CORTES_FLORESTA) + 1, np.digitize(dnbr, CORTES_ABERTA) + 5)
+    return np.where(ok, e, 0).astype(np.uint8)
 
 
 def sortear(E, por_estrato=POR_ESTRATO, semente=2026):
