@@ -116,6 +116,28 @@ def exatidao(d, y, p, pixels, ha_pixel=0.04, n_boot=4000, semente=1):
     return pd.DataFrame({"medida": nomes, "valor": conta(np.arange(len(d))), "mínimo (95%)": lo, "máximo (95%)": hi})
 
 
+def juntar_meses(limpo, mes, px):
+    """Tira o ruído de mês dentro de cada mancha: vale o mês mais comum em volta (100 m), e pedaços pequenos são absorvidos."""
+    from rasterio.features import sieve
+    from scipy.ndimage import label, uniform_filter
+    valores = [m for m in np.unique(mes[limpo]) if m > 0]
+    if not valores:
+        return np.zeros(mes.shape, np.int16)
+    votos = np.stack([uniform_filter(((mes == m) & limpo).astype(np.float32), 5) for m in valores])
+    r = np.where(limpo, np.array(valores)[votos.argmax(0)], 0).astype(np.int16)
+    r = np.where(limpo, sieve(r, px, mask=limpo.astype(np.uint8), connectivity=8), 0).astype(np.int16)
+    # pedaço que continua pequeno: recebe o mês mais comum da mancha inteira
+    mancha, n = label(limpo, np.ones((3, 3)))
+    conta = np.stack([np.bincount(mancha[r == m], minlength=n + 1) for m in valores])
+    comum = np.array(valores)[conta.argmax(0)]
+    for m in valores:
+        ped, k = label(r == m, np.ones((3, 3)))
+        peq = np.bincount(ped.ravel(), minlength=k + 1) < px
+        peq[0] = False
+        r = np.where(peq[ped], comum[mancha], r)
+    return r.astype(np.int16)
+
+
 def poligonos(mapa, mes, x0, y0, crs="EPSG:32721", passo=20, min_ha=0.5):
     """Transforma o mapa em polígonos por mês. Manchas menores que min_ha saem."""
     from rasterio.features import shapes, sieve
@@ -124,7 +146,7 @@ def poligonos(mapa, mes, x0, y0, crs="EPSG:32721", passo=20, min_ha=0.5):
     from shapely.geometry import mapping, shape
     px = int(np.ceil(min_ha * 1e4 / passo ** 2))
     limpo = sieve(mapa.astype(np.uint8), px, connectivity=8).astype(bool) & mapa
-    r = np.where(limpo, mes, 0).astype(np.int16)
+    r = juntar_meses(limpo, mes, px)
     tr, saida = from_origin(x0, y0, passo, passo), []
     for g, v in shapes(r, mask=limpo, connectivity=8, transform=tr):
         s = shape(g)
